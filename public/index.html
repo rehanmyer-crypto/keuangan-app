@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Keuangan</title>
+<title><h2>💰 Keuangan</h2></title>
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -9,50 +9,79 @@
 
 <style>
 body {
-    font-family: Arial;
-    background: #eaeef3;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
     margin: 0;
 }
 
 .container {
-    max-width: 400px;
+    max-width: 420px;
     margin: auto;
     background: white;
     min-height: 100vh;
-    padding: 15px;
+    padding: 20px;
+    border-radius: 20px 20px 0 0;
 }
 
 h2 {
     text-align: center;
+    margin-bottom: 10px;
 }
 
-input, select, button {
+input, select {
     width: 100%;
-    padding: 10px;
-    margin: 5px 0;
-    border-radius: 8px;
-    border: 1px solid #ccc;
+    padding: 12px;
+    margin: 6px 0;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    font-size: 14px;
 }
 
 button {
-    background: #4CAF50;
-    color: white;
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    border-radius: 10px;
     border: none;
+    background: #667eea;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
 }
 
 button:hover {
-    background: #45a049;
+    background: #5a67d8;
 }
 
 .card {
-    background: #f9f9f9;
-    padding: 10px;
-    margin: 5px 0;
-    border-radius: 8px;
+    background: #f8f9ff;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
 }
 
-.green { color: green; }
-.red { color: red; }
+.green {
+    color: #16a34a;
+    font-weight: bold;
+}
+
+.red {
+    color: #dc2626;
+    font-weight: bold;
+}
+
+#total {
+    text-align: center;
+    background: #eef2ff;
+    padding: 10px;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
+canvas {
+    margin-top: 10px;
+}
 
 </style>
 </head>
@@ -69,16 +98,16 @@ button:hover {
 <div id="app" style="display:none;">
 
 <input id="ket" placeholder="Keterangan">
-<input id="jumlah" type="number" placeholder="Jumlah">
+<input id="jumlah" type="number" placeholder="Jumlah Uang">
 
 <select id="tipe">
 <option value="pemasukan">Pemasukan</option>
 <option value="pengeluaran">Pengeluaran</option>
 </select>
 
-<button onclick="tambah()">Tambah</button>
-<button onclick="hapusSemua()">Hapus Semua</button>
-<button onclick="exportData()">Export Data</button>
+<button onclick="tambah()">➕ Tambah Data</button>
+<button onclick="hapusSemua()">🗑 Hapus Semua</button>
+<button onclick="exportData()">📁 Export Data</button>
 
 <h3 id="total"></h3>
 
