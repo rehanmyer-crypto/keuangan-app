@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Keuangan</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    font-family: Arial;
+    background: #eaeef3;
+    margin: 0;
+}
+
+.container {
+    max-width: 400px;
+    margin: auto;
+    background: white;
+    min-height: 100vh;
+    padding: 15px;
+}
+
+h2 {
+    text-align: center;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    background: #4CAF50;
+    color: white;
+    border: none;
+}
+
+button:hover {
+    background: #45a049;
+}
+
+.card {
+    background: #f9f9f9;
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 8px;
+}
+
+.green { color: green; }
+.red { color: red; }
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>💰 Keuangan</h2>
+
+<input id="username" placeholder="Nama user">
+<button onclick="login()">Masuk</button>
+
+<div id="app" style="display:none;">
+
+<input id="ket" placeholder="Keterangan">
+<input id="jumlah" type="number" placeholder="Jumlah">
+
+<select id="tipe">
+<option value="pemasukan">Pemasukan</option>
+<option value="pengeluaran">Pengeluaran</option>
+</select>
+
+<button onclick="tambah()">Tambah</button>
+<button onclick="hapusSemua()">Hapus Semua</button>
+<button onclick="exportData()">Export Data</button>
+
+<h3 id="total"></h3>
+
+<div id="data"></div>
+
+<h3>Grafik</h3>
+<canvas id="chart"></canvas>
+
+</div>
+
+</div>
+
+<script>
+
+let user = "";
+let chart;
+
+// rupiah
+function rupiah(angka) {
+    return "Rp" + angka.toLocaleString("id-ID");
+}
+
+function login() {
+    user = document.getElementById("username").value;
+    document.getElementById("app").style.display = "block";
+    load();
+}
+
+async function load() {
+    let res = await fetch(`/data/${user}`);
+    let data = await res.json();
+
+    let html = "";
+    let total = 0;
+
+    let pemasukan = 0;
+    let pengeluaran = 0;
+
+    data.forEach((d, i) => {
+
+        html += `
+        <div class="card">
+            <b>${d.ket}</b><br>
+            ${rupiah(d.jumlah)}<br>
+            <span class="${d.tipe === 'pemasukan' ? 'green' : 'red'}">
+            ${d.tipe}
+            </span><br>
+            ${d.tanggal}<br>
+            <button onclick="hapus(${i})">Hapus</button>
+        </div>
+        `;
+
+        if (d.tipe === "pemasukan") {
+            total += d.jumlah;
+            pemasukan += d.jumlah;
+        } else {
+            total -= d.jumlah;
+            pengeluaran += d.jumlah;
+        }
+    });
+
+    document.getElementById("data").innerHTML = html;
+    document.getElementById("total").innerText = "Total: " + rupiah(total);
+
+    updateChart(pemasukan, pengeluaran);
+}
+
+async function tambah() {
+    let ket = document.getElementById("ket").value;
+    let jumlah = document.getElementById("jumlah").value;
+    let tipe = document.getElementById("tipe").value;
+
+    if (!ket || !jumlah) {
+        alert("Isi dulu!");
+        return;
+    }
+
+    await fetch(`/data/${user}`, {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+            ket,
+            jumlah: parseInt(jumlah),
+            tipe,
+            tanggal: new Date().toLocaleDateString()
+        })
+    });
+
+    load();
+}
+
+async function hapus(i) {
+    await fetch(`/data/${user}/${i}`, { method:"DELETE" });
+    load();
+}
+
+async function hapusSemua() {
+    await fetch(`/data/${user}`, { method:"DELETE" });
+    load();
+}
+
+function exportData() {
+    fetch(`/data/${user}`)
+    .then(res => res.json())
+    .then(data => {
+        const blob = new Blob([JSON.stringify(data)], {type: "application/json"});
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = user + "_keuangan.json";
+        a.click();
+    });
+}
+
+// grafik pie
+function updateChart(pemasukan, pengeluaran) {
+    const ctx = document.getElementById("chart");
+
+    if (chart) chart.destroy();
+
+    chart = new Chart(ctx, {
+        type: "pie",
+        data: {
+            labels: ["Pemasukan", "Pengeluaran"],
+            datasets: [{
+                data: [pemasukan, pengeluaran]
+            }]
+        }
+    });
+}
+
+</script>
+
+</body>
+</html>
